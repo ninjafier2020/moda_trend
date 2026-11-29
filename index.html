@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مودا تريند | Moda Trend</title>
+  <style>
+    :root {
+      --bg: #0b0f0d;
+      --card: #131a16;
+      --card-2: #19221d;
+      --text: #f3f7f4;
+      --muted: #9fb0a6;
+      --accent: #16a34a;
+      --accent-hover: #15803d;
+      --border: rgba(255, 255, 255, 0.09);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --info: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Kufi Arabic", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 13, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .brand span {
+      color: #22c55e;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #222e27;
+    }
+
+    /* Filter Bar */
+    .filters {
+      max-width: 1100px;
+      margin: 18px auto 8px;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Products Grid */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      background: #1d2621;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #22c55e;
+      margin-bottom: 10px;
+    }
+
+    .sizes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .size-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .size-chip.selected {
+      background: #22c55e;
+      color: #07130b;
+      border-color: #22c55e;
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .cart-item, .order-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .st-prep { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-way  { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .st-done { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mt-2 { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">مودا تريند | <span>Moda Trend</span></div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="openTrackingModal()">تتبع الطلب</button>
+      <button class="btn-primary" onclick="openCartModal()">
+        السلة (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <button class="btn-outline filter-btn active" onclick="setCategory('الكل', this)">الكل</button>
+    <button class="btn-outline filter-btn" onclick="setCategory('ملابس كبار', this)">ملابس كبار</button>
+    <button class="btn-outline filter-btn" onclick="setCategory('ملابس أطفال', this)">ملابس أطفال</button>
+  </div>
+
+  <main class="container">
+    <div class="grid" id="products-grid"></div>
+  </main>
+
+  <!-- نافذة السلة وإتمام الطلب -->
+  <div class="modal-backdrop" id="cart-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>سلة المشتريات وإتمام الطلب</h3>
+        <button class="btn-outline" onclick="closeModal('cart-modal')">✕</button>
+      </div>
+
+      <div id="cart-items-container"></div>
+
+      <div class="row-between mt-2" style="font-weight: 800; font-size: 1.05rem;">
+        <span>الإجمالي:</span>
+        <span id="cart-total">0 ج.م</span>
+      </div>
+
+      <hr style="border-color: var(--border); margin: 14px 0;" />
+
+      <form onsubmit="submitOrder(event)">
+        <div class="form-group">
+          <label>الاسم بالكامل</label>
+          <input type="text" id="cust-name" required placeholder="مثال: نبيل مختار" />
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف (واتساب / متابعة الطلب)</label>
+          <input type="tel" id="cust-phone" required placeholder="مثال: 01019301517" />
+        </div>
+        <div class="form-group">
+          <label>العنوان بالتفصيل</label>
+          <input type="text" id="cust-address" required placeholder="المحافظة / المركز / الشارع" />
+        </div>
+        <div class="form-group">
+          <label>طريقة الدفع</label>
+          <select id="cust-payment">
+            <option value="تحويل عبر المحفظة الإلكترونية (فودافون كاش / إلخ)">تحويل عبر المحفظة الإلكترونية (فودافون كاش / إلخ)</option>
+            <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">تأكيد الطلب الآن</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تتبع الطلبات وسجل المشتريات -->
+  <div class="modal-backdrop" id="track-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>تتبع الطلب وسجل المشتريات</h3>
+        <button class="btn-outline" onclick="closeModal('track-modal')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>أدخل رقم الهاتف لعرض الطلبات وحالتها</label>
+        <div style="display: flex; gap: 8px;">
+          <input type="tel" id="track-phone" placeholder="مثال: 01019301517" />
+          <button class="btn-primary" onclick="renderOrdersByPhone()">بحث</button>
+        </div>
+      </div>
+
+      <div id="orders-result" class="mt-2">
+        <p class="muted">اكتب رقم الهاتف واضغط "بحث" لعرض سجل المشتريات وحالة كل طلب.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // رقم الواتساب الخاص بالمتجر (عدّله لرقمك بصيغة دولية بدون + مثل 2010...)
+    const STORE_WHATSAPP = "201000000000";
+
+    const PRODUCTS = [
+      {
+        id: 1,
+        title: "هودي قطن أوفر سايز أسود",
+        category: "ملابس كبار",
+        price: 450,
+        sizes: ["S", "M", "L", "XL", "XXL"],
+        img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&q=80"
+      },
+      {
+        id: 2,
+        title: "طقم خروج أطفال قطن 100%",
+        category: "ملابس أطفال",
+        price: 320,
+        sizes: ["4 سنوات", "6 سنوات", "8 سنوات", "10 سنوات"],
+        img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&q=80"
+      },
+      {
+        id: 3,
+        title: "جاكيت جينز عصري كاجوال",
+        category: "ملابس كبار",
+        price: 650,
+        sizes: ["M", "L", "XL"],
+        img: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600&q=80"
+      },
+      {
+        id: 4,
+        title: "سويت شيرت أطفال مبطن",
+        category: "ملابس أطفال",
+        price: 280,
+        sizes: ["4 سنوات", "6 سنوات", "8 سنوات"],
+        img: "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=600&q=80"
+      }
+    ];
+
+    const STATUS_LIST = ["جاري التجهيز", "في الطريق", "تم الاستلام"];
+
+    let currentCategory = "الكل";
+    let selectedSizes = {};
+    let cart = JSON.parse(localStorage.getItem("moda_cart") || "[]");
+
+    // تهيئة المقاس الافتراضي لكل منتج
+    PRODUCTS.forEach(p => {
+      selectedSizes[p.id] = p.sizes[0];
+    });
+
+    function saveCart() {
+      localStorage.setItem("moda_cart", JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById("cart-count").textContent = totalQty;
+    }
+
+    function setCategory(cat, btnEl) {
+      currentCategory = cat;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderProducts();
+    }
+
+    function selectSize(productId, size) {
+      selectedSizes[productId] = size;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("products-grid");
+      const filtered = currentCategory === "الكل"
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === currentCategory);
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <img src="${p.img}" alt="${p.title}" />
+          <div class="card-body">
+            <span class="badge">${p.category}</span>
+            <div class="title">${p.title}</div>
+            <div class="price">${p.price} ج.م</div>
+            <div class="sizes">
+              ${p.sizes.map(sz => `
+                <button type="button"
+                  class="size-chip ${selectedSizes[p.id] === sz ? "selected" : ""}"
+                  onclick="selectSize(${p.id}, '${sz}')">${sz}</button>
+              `).join("")}
+            </div>
+            <button class="btn-primary" style="width: 100%;" onclick="addToCart(${p.id})">
+              أضف إلى السلة +
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      const size = selectedSizes[productId];
+      const existing = cart.find(item => item.id === productId && item.size === size);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          size,
+          qty: 1
+        });
+      }
+      saveCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      saveCart();
+      renderCartItems();
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById("cart-items-container");
+      const totalEl = document.getElementById("cart-total");
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="muted">السلة فارغة حالياً.</p>`;
+        totalEl.textContent = "0 ج.م";
+        return;
+      }
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      totalEl.textContent = `${total} ج.م`;
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item row-between">
+          <div>
+            <strong>${item.title}</strong>
+            <div class="muted">المقاس: ${item.size} | الكمية: ${item.qty} × ${item.price} ج.م</div>
+          </div>
+          <button type="button" class="btn-outline" onclick="removeFromCart(${idx})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (cart.length === 0) {
+        alert("السلة فارغة! أضف منتجات أولاً.");
+        return;
+      }
+
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = document.getElementById("cust-phone").value.trim();
+      const address = document.getElementById("cust-address").value.trim();
+      const payment = document.getElementById("cust-payment").value;
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      const newOrder = {
+        id: "ORD-" + Date.now().toString().slice(-6),
+        date: new Date().toLocaleDateString("ar-EG"),
+        name,
+        phone,
+        address,
+        payment,
+        items: [...cart],
+        total,
+        status: "جاري التجهيز"
+      };
+
+      // حفظ الطلب في التخزين المحلي (LocalStorage)
+      const allOrders = JSON.parse(localStorage.getItem("moda_orders") || "[]");
+      allOrders.unshift(newOrder);
+      localStorage.setItem("moda_orders", JSON.stringify(allOrders));
+
+      // تجهيز رسالة الواتساب
+      const itemsText = cart.map(i => `• ${i.title} (${i.size}) × ${i.qty} = ${i.price * i.qty} ج.م`).join("%0A");
+      const msg = `*طلب جديد - مودا تريند*%0A` +
+        `رقم الطلب: ${newOrder.id}%0A` +
+        `الاسم: ${name}%0A` +
+        `الهاتف: ${phone}%0A` +
+        `العنوان: ${address}%0A` +
+        `الدفع: ${payment}%0A` +
+        `المنتجات:%0A${itemsText}%0A` +
+        `*الإجمالي: ${total} ج.م*`;
+
+      // تفريغ السلة تلقائياً بعد إتمام الطلب
+      cart = [];
+      saveCart();
+      renderCartItems();
+      e.target.reset();
+      closeModal("cart-modal");
+
+      // فتح سجل الطلب مباشرة أو فتح واتساب
+      document.getElementById("track-phone").value = phone;
+      openTrackingModal();
+      renderOrdersByPhone();
+
+      window.open(`https://wa.me/${STORE_WHATSAPP}?text=${msg}`, "_blank");
+    }
+
+    function getStatusClass(status) {
+      if (status === "تم الاستلام") return "st-done";
+      if (status === "في الطريق") return "st-way";
+      return "st-prep";
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const allOrders = JSON.parse(localStorage.getItem("moda_orders") || "[]");
+      const target = allOrders.find(o => o.id === orderId);
+      if (target) {
+        target.status = newStatus;
+        localStorage.setItem("moda_orders", JSON.stringify(allOrders));
+        renderOrdersByPhone();
+      }
+    }
+
+    function renderOrdersByPhone() {
+      const phone = document.getElementById("track-phone").value.trim();
+      const container = document.getElementById("orders-result");
+
+      if (!phone) {
+        container.innerHTML = `<p class="muted">من فضلك أدخل رقم الهاتف أولاً.</p>`;
+        return;
+      }
+
+      const allOrders = JSON.parse(localStorage.getItem("moda_orders") || "[]");
+      const customerOrders = allOrders.filter(o => o.phone === phone);
+
+      if (customerOrders.length === 0) {
+        container.innerHTML = `<p class="muted">لا توجد طلبات مسجلة بهذا الرقم (${phone}) على هذا الجهاز.</p>`;
+        return;
+      }
+
+      const grandTotal = customerOrders.reduce((s, o) => s + o.total, 0);
+
+      container.innerHTML = `
+        <div class="muted" style="margin-bottom: 10px;">
+          عدد الطلبات: <strong>${customerOrders.length}</strong> | إجمالي مشتريات هذا الرقم: <strong>${grandTotal} ج.م</strong>
+        </div>
+        ${customerOrders.map(order => `
+          <div class="order-card">
+            <div class="row-between">
+              <strong>طلب #${order.id}</strong>
+              <span class="status-pill ${getStatusClass(order.status)}">${order.status}</span>
+            </div>
+            <div class="muted">التاريخ: ${order.date} | الدفع: ${order.payment}</div>
+            <div class="muted">العنوان: ${order.address}</div>
+            <ul style="margin: 8px 18px; font-size: 0.9rem;">
+              ${order.items.map(i => `<li>${i.title} — مقاس (${i.size}) × ${i.qty} (${i.price * i.qty} ج.م)</li>`).join("")}
+            </ul>
+            <div class="row-between" style="margin-top: 8px;">
+              <strong>حساب هذا الطلب: ${order.total} ج.م</strong>
+              <select style="width: auto; padding: 5px 8px; font-size: 0.8rem;"
+                onchange="updateOrderStatus('${order.id}', this.value)">
+                ${STATUS_LIST.map(st => `
+                  <option value="${st}" ${order.status === st ? "selected" : ""}>${st}</option>
+                `).join("")}
+              </select>
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function openCartModal() {
+      renderCartItems();
+      document.getElementById("cart-modal").classList.add("open");
+    }
+
+    function openTrackingModal() {
+      document.getElementById("track-modal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // تشغيل أولي
+    updateCartCount();
+    renderProducts();
+  </script>
+</body>
+</html>
